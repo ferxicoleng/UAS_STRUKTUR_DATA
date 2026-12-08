@@ -74,6 +74,24 @@ class AplikasiEkspedisi:
             return
         paket.ubah_status("Dalam Pengiriman")
         print(f"Paket diproses: {paket}")
+
+    def lihat_riwayat_status(self):
+        id_paket = input("Masukkan ID paket: ")
+
+        paket = self.paket.cari(id_paket)
+
+        if paket is None:
+            print("Paket tidak ditemukan.")
+            return
+
+        print(f"\n=== RIWAYAT STATUS {paket.id_paket} ===")
+
+        riwayat = paket.riwayat_status.tampilkan()
+
+        for nomor, status in enumerate(riwayat, start=1):
+            print(f"{nomor}. {status}")
+
+        print(f"\nStatus saat ini: {paket.status}")
     
     def jalankan(self):
         while True:
