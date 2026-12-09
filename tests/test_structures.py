@@ -1,3 +1,4 @@
+import pytest
 from models.paket import Paket
 from structures.array_paket import ArrayPaket
 from structures.queue import Queue
@@ -40,3 +41,90 @@ def test_linked_list():
     linked.tambah_akhir("Diproses")
     assert linked.tampilkan() == ["Dibuat", "Diproses"]
     assert linked.hapus("Dibuat")
+
+
+def test_status_awal_paket():
+    paket = Paket("PKT101", "Buku", 1, "Pekanbaru")
+
+    assert paket.status == Paket.CREATED
+    assert paket.riwayat_status.tampilkan() == [
+        Paket.CREATED
+    ]
+
+
+def test_transisi_status_normal():
+    paket = Paket("PKT102", "Sepatu", 2, "Dumai")
+
+    paket.ubah_status(Paket.WAITING)
+    paket.ubah_status(Paket.SORTING)
+    paket.ubah_status(Paket.IN_TRANSIT)
+    paket.ubah_status(Paket.ARRIVED)
+    paket.ubah_status(Paket.OUT_FOR_DELIVERY)
+    paket.ubah_status(Paket.COMPLETED)
+
+    assert paket.status == Paket.COMPLETED
+
+
+def test_transisi_status_tidak_boleh_melompat():
+    paket = Paket("PKT103", "Laptop", 2, "Pekanbaru")
+
+    with pytest.raises(ValueError):
+        paket.ubah_status(Paket.COMPLETED)
+
+
+def test_ubah_tujuan_tidak_mengubah_status():
+    paket = Paket("PKT104", "Buku", 1, "Pekanbaru")
+
+    paket.ubah_status(Paket.WAITING)
+    paket.ubah_status(Paket.SORTING)
+
+    paket.ubah_tujuan("Dumai")
+
+    assert paket.tujuan == "Dumai"
+    assert paket.status == Paket.SORTING
+
+
+def test_ubah_tujuan_dilarang_setelah_in_transit():
+    paket = Paket("PKT105", "Sepatu", 2, "Pekanbaru")
+
+    paket.ubah_status(Paket.WAITING)
+    paket.ubah_status(Paket.SORTING)
+    paket.ubah_status(Paket.IN_TRANSIT)
+
+    with pytest.raises(ValueError):
+        paket.ubah_tujuan("Dumai")
+
+
+def test_pembatalan_terminal():
+    paket = Paket("PKT106", "Buku", 1, "Pekanbaru")
+
+    paket.batalkan()
+
+    assert paket.status == Paket.CANCELLED
+
+    with pytest.raises(ValueError):
+        paket.ubah_status(Paket.WAITING)
+
+    with pytest.raises(ValueError):
+        paket.ubah_tujuan("Dumai")
+
+
+
+def test_undo_status_satu_langkah():
+    paket = Paket("PKT107", "Buku", 1, "Pekanbaru")
+
+    paket.ubah_status(Paket.WAITING)
+    paket.ubah_status(Paket.SORTING)
+
+    # Undo pertama: Sorting -> Waiting
+    paket.pulihkan_status(Paket.WAITING)
+    assert paket.status == Paket.WAITING
+
+    # Undo kedua: Waiting -> Created
+    paket.pulihkan_status(Paket.CREATED)
+    assert paket.status == Paket.CREATED
+
+    # Tidak boleh mengembalikan Created ke Sorting
+    with pytest.raises(ValueError):
+        paket.pulihkan_status(Paket.SORTING)
+
