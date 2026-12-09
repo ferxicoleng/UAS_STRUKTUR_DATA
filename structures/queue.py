@@ -42,3 +42,42 @@ class Queue:
             hasil.append(current.data)
             current = current.next
         return hasil
+
+    def enqueue_depan(self, data):
+        """Memasukkan data ke posisi paling depan antrean."""
+        node_baru = self.Node(data)
+        node_baru.next = self.front_node
+        self.front_node = node_baru
+
+        if self.rear_node is None:
+            self.rear_node = node_baru
+
+        self._size += 1
+
+
+    def hapus(self, data):
+        """Menghapus data tertentu dari antrean."""
+        current = self.front_node
+        previous = None
+
+        while current is not None:
+            if current.data is data:
+                if previous is None:
+                    self.front_node = current.next
+                else:
+                    previous.next = current.next
+
+                if current is self.rear_node:
+                    self.rear_node = previous
+
+                self._size -= 1
+
+                if self.front_node is None:
+                    self.rear_node = None
+
+                return True
+
+            previous = current
+            current = current.next
+
+        return False

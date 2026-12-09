@@ -1,12 +1,14 @@
 from models.paket import Paket
 from structures.array_paket import ArrayPaket
 from structures.queue import Queue
+from structures.stack import Stack
 
 
 class AplikasiEkspedisi:
     def __init__(self):
         self.paket = ArrayPaket()
         self.antrean = Queue()
+        self.riwayat_undo = Stack()
 
     def tambah_paket(self):
         try:
@@ -43,10 +45,22 @@ class AplikasiEkspedisi:
             print("Paket tidak ditemukan")
             return
         print(f"Tujuan saat ini: {paket.tujuan}")
+        print(f"Status saat ini: {paket.status}")
+        tujuan_lama= paket.tujuan
+        status_lama= paket.status
         tujuan_baru = input("Masukkan tujuan baru : ")
         try:
-            paket.ubah_tujuan(tujuan_baru)
-            print("Tujuan paket berhasil diperbarui.")
+            berhasil = paket.ubah_tujuan(tujuan_baru)
+
+            if berhasil:
+                self.riwayat_undo.push(
+                    ("ubah_tujuan", paket, status_lama, tujuan_lama)
+                )
+                print("Tujuan paket berhasil diperbarui.")
+                print(f"Tujuan baru: {paket.tujuan}")
+                print(f"Status sekarang: {paket.status}")
+            else:
+                print("Tujuan tidak berubah.")
         except ValueError as error:
             print(f"Gagal mengubah tujuan: {error}")
 
@@ -72,9 +86,11 @@ class AplikasiEkspedisi:
         if paket.status not in ("Menunggu", "Diproses"):
             print(f"Paket tidak dapat diantrekan karena statusnya {paket.status}.")
             return
+        status_lama = paket.status
         if paket.status == "Menunggu":
             paket.ubah_status("Diproses")
         self.antrean.enqueue(paket)
+        self.riwayat_undo.push(("masuk_antrean",paket,status_lama))
         print(f"Paket {paket.id_paket} berhasil masuk antrean.")
         print(f"Status paket: {paket.status}")
 
@@ -84,9 +100,12 @@ class AplikasiEkspedisi:
             print("Antrean kosong.")
             return
         if paket.status != "Diproses":
+            self.antrean.enqueue_depan(paket)
             print("Status paket tidak valid untuk pengiriman.")
             return
+        status_lama = paket.status
         paket.ubah_status("Dalam Pengiriman")
+        self.riwayat_undo.push(("proses_antrean", paket, status_lama))
         print(f"Paket {paket.id_paket} berhasil diberangkatkan.")
         print(f"Status sekarang: {paket.status}")
 
@@ -107,6 +126,54 @@ class AplikasiEkspedisi:
             print(f"{nomor}. {status}")
 
         print(f"\nStatus saat ini: {paket.status}")
+    
+    def undo_perubahan(self):
+        if self.riwayat_undo.is_empty():
+            print("Tidak ada perubahan yang dapat dibatalkan.")
+            return
+
+        aksi = self.riwayat_undo.pop()
+
+        jenis_aksi = aksi[0]
+        paket = aksi[1]
+
+        # Pastikan paket masih terdaftar.
+        if self.paket.cari(paket.id_paket) is not paket:
+            print("Pembatalan gagal: paket sudah tidak terdaftar.")
+            return
+
+        if jenis_aksi == "masuk_antrean":
+            status_lama = aksi[2]
+
+            if not self.antrean.hapus(paket):
+                print("Pembatalan gagal: paket tidak ditemukan dalam antrean.")
+                return
+
+            paket.ubah_status(status_lama)
+
+            print(f"Pembatalan berhasil untuk paket {paket.id_paket}.")
+            print("Paket dikeluarkan dari antrean.")
+
+        elif jenis_aksi == "proses_antrean":
+            status_lama = aksi[2]
+
+            self.antrean.enqueue_depan(paket)
+            paket.ubah_status(status_lama)
+
+            print(f"Pengiriman paket {paket.id_paket} berhasil dibatalkan.")
+            print("Paket dikembalikan ke posisi paling depan antrean.")
+
+        elif jenis_aksi == "ubah_tujuan":
+            status_lama = aksi[2]
+            tujuan_lama = aksi[3]
+
+            paket.pulihkan_tujuan(tujuan_lama, status_lama)
+
+            print(f"Perubahan tujuan paket {paket.id_paket} dibatalkan.")
+            print(f"Tujuan dikembalikan ke: {paket.tujuan}")
+
+        print(f"Status sekarang: {paket.status}")
+
     
     def jalankan(self):
         while True:

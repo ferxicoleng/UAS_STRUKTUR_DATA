@@ -34,11 +34,18 @@ class Paket:
             raise ValueError("Tujuan tidak boleh kosong.")
         if tujuan_baru == self.tujuan:
             return False
+        if self.status in ("Dalam Pengiriman", "Selesai"):
+            raise ValueError(
+                f"Tujuan tidak dapat diubah karena paket berstatus {self.status}.")
         self.tujuan = tujuan_baru
         self.ubah_status("Diproses")
-
         return True
-        
+    
+    def pulihkan_tujuan(self, tujuan_lama, status_lama):
+        #Mengembalikan tujuan dan status saat membatalkan perubahan.
+        self.tujuan = tujuan_lama
+        self.ubah_status(status_lama)
+
     def __str__(self):
         return (f"{self.id_paket} | {self.deskripsi} | {self.berat:g} kg | "
                 f"Tujuan: {self.tujuan} | Status: {self.status}")
