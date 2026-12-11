@@ -1,5 +1,8 @@
 from models.paket import Paket
+from models.pelanggan import Pelanggan
+
 from structures.array_paket import ArrayPaket
+from structures.hash_table import HashTable
 from structures.queue import Queue
 from structures.stack import Stack
 
@@ -7,9 +10,81 @@ from structures.stack import Stack
 class AplikasiEkspedisi:
     def __init__(self):
         self.paket = ArrayPaket()
+        self.pelanggan = HashTable()
         self.antrean = Queue()
         self.riwayat_undo = Stack()
+    def tambah_pelanggan(self, pelanggan=None):
+        try:
+            if pelanggan is None:
+                id_pelanggan = input("ID pelanggan: ")
+                nama = input("Nama pelanggan: ")
+                no_telepon = input("Nomor telepon: ")
+                alamat = input("Alamat: ")
 
+                pelanggan = Pelanggan(
+                    id_pelanggan,
+                    nama,
+                    no_telepon,
+                    alamat
+                )
+
+            if not isinstance(pelanggan, Pelanggan):
+                raise ValueError("Data harus berupa objek Pelanggan.")
+
+            self.pelanggan.tambah(
+                pelanggan.id_pelanggan,
+                pelanggan
+            )
+
+            print("Pelanggan berhasil ditambahkan.")
+            return pelanggan
+
+        except ValueError as error:
+            print(f"Gagal menambahkan pelanggan: {error}")
+            return None
+        
+    def cari_pelanggan(self, id_pelanggan=None):
+        if id_pelanggan is None:
+            id_pelanggan = input("Masukkan ID pelanggan: ")
+
+        try:
+            pelanggan = self.pelanggan.cari(id_pelanggan)
+
+            if pelanggan is None:
+                print("Pelanggan tidak ditemukan.")
+                return None
+
+            print("\n=== DATA PELANGGAN ===")
+            print(pelanggan)
+            return pelanggan
+
+        except ValueError as error:
+            print(f"Input tidak valid: {error}")
+            return None
+
+    def hapus_pelanggan(self, id_pelanggan=None):
+        if id_pelanggan is None:
+            id_pelanggan = input(
+                "Masukkan ID pelanggan yang akan dihapus: "
+            )
+
+        try:
+            pelanggan = self.pelanggan.hapus(id_pelanggan)
+
+            if pelanggan is None:
+                print("Pelanggan tidak ditemukan.")
+                return False
+
+            print(
+                f"Data pelanggan {pelanggan.id_pelanggan} "
+                "berhasil dihapus."
+            )
+            return True
+
+        except ValueError as error:
+            print(f"Input tidak valid: {error}")
+            return False
+        
     def _hapus_undo_paket(self, paket):
         """Menghapus riwayat Undo satu paket tanpa mengubah urutan paket lain."""
         riwayat_tersisa = []
@@ -323,6 +398,9 @@ class AplikasiEkspedisi:
             print("10. Lihat antrean paket")
             print("11. Kirim paket (Sorting ke In Transit)")
             print("12. Undo perubahan terakhir")
+            print("13. Tambah pelanggan")
+            print("14. Cari pelanggan")
+            print("15. Hapus data pelanggan")
             print("0. Keluar")
 
             pilihan = input("Pilih menu: ").strip()
@@ -351,6 +429,12 @@ class AplikasiEkspedisi:
                 self.kirim_paket()
             elif pilihan == "12":
                 self.undo_perubahan()
+            elif pilihan == "13":
+                self.tambah_pelanggan()
+            elif pilihan == "14":
+                self.cari_pelanggan()
+            elif pilihan == "15":
+                self.hapus_pelanggan()
             elif pilihan == "0":
                 print("Program selesai.")
                 break
