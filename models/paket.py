@@ -1,4 +1,4 @@
-
+import math
 from structures.linked_list import LinkedList
 
 
@@ -27,7 +27,7 @@ class Paket:
     )
 
     # Aturan perpindahan status normal
-    TRANSISI_DIIZINKAN = {  
+    TRANSISI_DIIZINKAN = {
         CREATED: (WAITING, CANCELLED),
         WAITING: (SORTING, CANCELLED),
         SORTING: (IN_TRANSIT, CANCELLED),
@@ -38,14 +38,14 @@ class Paket:
         CANCELLED: ()
     }
 
-    # Status yang masih mengizinkan perubahan tujuan
+    # Tujuan hanya dapat diubah sebelum paket In Transit
     STATUS_TUJUAN_DAPAT_DIUBAH = (
         CREATED,
         WAITING,
         SORTING
     )
 
-    # Aturan khusus untuk Undo satu langkah status
+    # Aturan pemulihan status melalui Undo
     TRANSISI_UNDO = {
         WAITING: CREATED,
         SORTING: WAITING
@@ -54,20 +54,44 @@ class Paket:
     def __init__(self, id_paket, deskripsi, berat, tujuan,
                  status=CREATED):
 
-        if not id_paket.strip():
+        # Validasi ID
+        if not isinstance(id_paket, str):
+            raise ValueError("ID paket harus berupa teks.")
+
+        id_paket = id_paket.strip()
+
+        if not id_paket:
             raise ValueError("ID paket tidak boleh kosong.")
 
-        if berat <= 0:
+        # Validasi deskripsi
+        if not isinstance(deskripsi, str) or not deskripsi.strip():
+            raise ValueError("Deskripsi paket tidak boleh kosong.")
+
+        # Validasi tujuan
+        if not isinstance(tujuan, str) or not tujuan.strip():
+            raise ValueError("Tujuan paket tidak boleh kosong.")
+
+        # Konversi dan validasi berat
+        if isinstance(berat, bool):
+            raise ValueError("Berat harus berupa angka.")
+
+        try:
+            berat = float(berat)
+        except (TypeError, ValueError):
+            raise ValueError("Berat harus berupa angka.")
+
+        if not math.isfinite(berat) or berat <= 0:
             raise ValueError("Berat harus lebih dari 0 kg.")
 
+        # Paket baru wajib dimulai dari Created
         if status != self.CREATED:
             raise ValueError(
                 "Paket baru harus dimulai dengan status Created."
             )
 
-        self.id_paket = id_paket.strip().upper()
+        self.id_paket = id_paket.upper()
         self.deskripsi = deskripsi.strip()
-        self.berat = float(berat)
+        self.berat = berat
         self.tujuan = tujuan.strip()
         self.status = self.CREATED
 
@@ -76,7 +100,7 @@ class Paket:
         self.riwayat_status.tambah_akhir(self.status)
 
     def ubah_status(self, status_baru):
-        """Mengubah status hanya jika transisinya diizinkan."""
+        """Mengubah status jika transisinya diizinkan."""
 
         if status_baru not in self.SEMUA_STATUS:
             raise ValueError("Status tidak dikenal.")
@@ -113,6 +137,9 @@ class Paket:
     def ubah_tujuan(self, tujuan_baru):
         """Mengubah tujuan tanpa mengubah tahapan pengiriman."""
 
+        if not isinstance(tujuan_baru, str):
+            raise ValueError("Tujuan harus berupa teks.")
+
         tujuan_baru = tujuan_baru.strip()
 
         if not tujuan_baru:
@@ -128,11 +155,13 @@ class Paket:
             return False
 
         self.tujuan = tujuan_baru
-
         return True
 
-    def pulihkan_tujuan(self, tujuan_lama, status_lama=None):
+    def pulihkan_tujuan(self, tujuan_lama):
         """Mengembalikan tujuan melalui Undo."""
+
+        if not isinstance(tujuan_lama, str) or not tujuan_lama.strip():
+            raise ValueError("Tujuan sebelumnya tidak valid.")
 
         if self.status not in self.STATUS_TUJUAN_DAPAT_DIUBAH:
             raise ValueError(
@@ -140,8 +169,7 @@ class Paket:
                 "pada tahap pengiriman ini."
             )
 
-        self.tujuan = tujuan_lama
-
+        self.tujuan = tujuan_lama.strip()
         return True
 
     def batalkan(self):

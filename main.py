@@ -47,14 +47,13 @@ class AplikasiEkspedisi:
         print(f"Tujuan saat ini: {paket.tujuan}")
         print(f"Status saat ini: {paket.status}")
         tujuan_lama= paket.tujuan
-        status_lama= paket.status
         tujuan_baru = input("Masukkan tujuan baru : ")
         try:
             berhasil = paket.ubah_tujuan(tujuan_baru)
 
             if berhasil:
                 self.riwayat_undo.push(
-                    ("ubah_tujuan", paket, status_lama, tujuan_lama)
+                    ("ubah_tujuan", paket, tujuan_lama)
                 )
                 print("Tujuan paket berhasil diperbarui.")
                 print(f"Tujuan baru: {paket.tujuan}")
@@ -82,7 +81,7 @@ class AplikasiEkspedisi:
         if paket in self.antrean.tampilkan():
             print("Paket sudah berada dalam antrean.")
             return
-        # Hanya paket Menunggu atau Diproses yang boleh masuk antrean.
+        # Hanya paket Created yang boleh masuk antrean.
         if paket.status != Paket.CREATED:
             print("Hanya paket Created yang dapat masuk antrean")
             return
@@ -174,17 +173,16 @@ class AplikasiEkspedisi:
         elif jenis_aksi == "proses_antrean":
             status_lama = aksi[2]
 
+            paket.pulihkan_status(status_lama)
             self.antrean.enqueue_depan(paket)
-            paket.ubah_status(status_lama)
 
             print(f"Pengiriman paket {paket.id_paket} berhasil dibatalkan.")
             print("Paket dikembalikan ke posisi paling depan antrean.")
 
         elif jenis_aksi == "ubah_tujuan":
-            status_lama = aksi[2]
-            tujuan_lama = aksi[3]
+            tujuan_lama = aksi[2]
 
-            paket.pulihkan_tujuan(tujuan_lama, status_lama)
+            paket.pulihkan_tujuan(tujuan_lama)
 
             print(f"Perubahan tujuan paket {paket.id_paket} dibatalkan.")
             print(f"Tujuan dikembalikan ke: {paket.tujuan}")
@@ -199,7 +197,7 @@ class AplikasiEkspedisi:
             print("2. Tampilkan semua paket")
             print("3. Cari paket")
             print("4. Ubah tujuan paket")
-            print("5. Hapus paket")
+            print("5. Hapus data paket ")
             print("6. Masukkan paket ke antrean")
             print("7. Proses antrean berikutnya")
             print("8 Lihat Riwayat Status Paket")

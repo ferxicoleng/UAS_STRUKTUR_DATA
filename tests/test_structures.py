@@ -128,3 +128,33 @@ def test_undo_status_satu_langkah():
     with pytest.raises(ValueError):
         paket.pulihkan_status(Paket.SORTING)
 
+@pytest.mark.parametrize(
+    "berat",
+    [0, -1, "bukan angka", None, float("nan"), float("inf")]
+)
+def test_constructor_menolak_berat_tidak_valid(berat):
+    with pytest.raises(ValueError):
+        Paket("PKT108", "Buku", berat, "Pekanbaru")
+
+
+def test_constructor_menerima_berat_berupa_string_angka():
+    paket = Paket("PKT109", "Buku", "1.5", "Pekanbaru")
+
+    assert paket.berat == 1.5
+    assert isinstance(paket.berat, float)
+
+
+@pytest.mark.parametrize(
+    "id_paket, deskripsi, tujuan",
+    [
+        ("", "Buku", "Pekanbaru"),
+        ("PKT110", "", "Pekanbaru"),
+        ("PKT111", "Buku", "")
+    ]
+)
+def test_constructor_menolak_data_teks_kosong(
+    id_paket, deskripsi, tujuan
+):
+    with pytest.raises(ValueError):
+        Paket(id_paket, deskripsi, 1, tujuan)
+
