@@ -28,6 +28,8 @@ class ArrayPaket:
 
 
     def cari(self, id_paket):
+        if not isinstance(id_paket, str):
+            return None
         id_paket = id_paket.strip().upper()
         for i in range(self._ukuran):
             if self._data[i].id_paket == id_paket:

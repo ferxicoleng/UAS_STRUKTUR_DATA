@@ -65,7 +65,7 @@ class AplikasiEkspedisi:
         if id_paket is None:
             id_paket = input("Masukkan ID paket: ")
 
-        paket = self._cari_paket(id_paket)
+        paket = self.paket.cari(id_paket)
         if paket is None:
             print("Paket tidak ditemukan.")
             return False
@@ -96,7 +96,7 @@ class AplikasiEkspedisi:
         if id_paket is None:
             id_paket = input("ID paket yang dihapus secara administratif: ")
 
-        paket = self._cari_paket(id_paket)
+        paket = self.paket.cari(id_paket)
         if paket is None:
             print("Paket tidak ditemukan.")
             return False
@@ -112,7 +112,7 @@ class AplikasiEkspedisi:
         if id_paket is None:
             id_paket = input("ID paket untuk antrean: ")
 
-        paket = self._cari_paket(id_paket)
+        paket = self.paket.cari(id_paket)
         if paket is None:
             print("Paket tidak ditemukan.")
             return False
@@ -165,7 +165,7 @@ class AplikasiEkspedisi:
         if id_paket is None:
             id_paket = input("ID paket yang akan dibatalkan: ")
 
-        paket = self._cari_paket(id_paket)
+        paket = self.paket.cari(id_paket)
         if paket is None:
             print("Paket tidak ditemukan.")
             return False
@@ -206,7 +206,7 @@ class AplikasiEkspedisi:
         if id_paket is None:
             id_paket = input("ID paket yang akan dikirim: ")
 
-        paket = self._cari_paket(id_paket)
+        paket = self.paket.cari(id_paket)
         if paket is None:
             print("Paket tidak ditemukan.")
             return False
@@ -244,7 +244,7 @@ class AplikasiEkspedisi:
         if id_paket is None:
             id_paket = input("Masukkan ID paket: ")
 
-        paket = self._cari_paket(id_paket)
+        paket = self.paket.cari(id_paket)
         if paket is None:
             print("Paket tidak ditemukan.")
             return None
