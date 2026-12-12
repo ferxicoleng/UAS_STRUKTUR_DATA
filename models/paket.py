@@ -89,7 +89,7 @@ class Paket:
                 "Paket baru harus dimulai dengan status Created."
             )
 
-        self.id_paket = id_paket.upper()
+        self._id_paket = id_paket.upper()
         self.deskripsi = deskripsi.strip()
         self.berat = berat
         self.tujuan = tujuan.strip()
@@ -99,6 +99,11 @@ class Paket:
         self.riwayat_status = LinkedList()
         self.riwayat_status.tambah_akhir(self.status)
 
+    @property
+    def id_paket(self):
+        """Mengembalikan ID paket yang tidak dapat diubah."""
+        return self._id_paket
+    
     def ubah_status(self, status_baru):
         """Mengubah status jika transisinya diizinkan."""
 

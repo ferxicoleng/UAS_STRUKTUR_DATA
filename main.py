@@ -1,7 +1,8 @@
+
 from models.paket import Paket
 from models.pelanggan import Pelanggan
-
 from structures.array_paket import ArrayPaket
+from structures.binary_search_tree import BinarySearchTree
 from structures.hash_table import HashTable
 from structures.queue import Queue
 from structures.stack import Stack
@@ -9,7 +10,10 @@ from structures.stack import Stack
 
 class AplikasiEkspedisi:
     def __init__(self):
-        self.paket = ArrayPaket()
+        self.indeks_paket = BinarySearchTree()
+        self.paket = ArrayPaket(
+            indeks_paket=self.indeks_paket
+        )
         self.pelanggan = HashTable()
         self.antrean = Queue()
         self.riwayat_undo = Stack()
