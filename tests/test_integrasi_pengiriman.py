@@ -71,7 +71,7 @@ def test_pengiriman_tanpa_kurir():
 def test_pengiriman_tidak_memiliki_rute():
     app = buat_aplikasi()
 
-    app.graph.hapus_jalur("L002", "L003")
+    app.graph.hapus_jalur("DUMAI", "MEDAN")
 
     with pytest.raises(ValueError):
         app.buat_pengiriman(
