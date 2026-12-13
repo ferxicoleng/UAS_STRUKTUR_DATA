@@ -6,6 +6,7 @@ class Graph:
 
     def __init__(self):
         self.adjacency_list = {}
+        self._adjacency_set = {}
 
     def _validasi_nama(self, nama):
         if not isinstance(nama, str) or not nama.strip():
@@ -21,6 +22,7 @@ class Graph:
             return False
 
         self.adjacency_list[nama_lokasi] = []
+        self._adjacency_set[nama_lokasi] = set()
         return True
 
     def tambah_jalur(self, lokasi1, lokasi2):
@@ -37,11 +39,17 @@ class Graph:
         if lokasi1 == lokasi2:
             raise ValueError("Lokasi tidak dapat terhubung dengan dirinya sendiri.")
 
-        if lokasi2 in self.adjacency_list[lokasi1]:
+        # Pemeriksaan duplikasi menggunakan Set.
+        if lokasi2 in self._adjacency_set[lokasi1]:
             return False
 
+        # Simpan ke adjacency list.
         self.adjacency_list[lokasi1].append(lokasi2)
         self.adjacency_list[lokasi2].append(lokasi1)
+
+        # Sinkronkan adjacency set.
+        self._adjacency_set[lokasi1].add(lokasi2)
+        self._adjacency_set[lokasi2].add(lokasi1)
 
         return True
 
@@ -56,11 +64,14 @@ class Graph:
         if lokasi2 not in self.adjacency_list:
             raise ValueError(f"Lokasi {lokasi2} tidak ditemukan.")
 
-        if lokasi2 not in self.adjacency_list[lokasi1]:
+        if lokasi2 not in self._adjacency_set[lokasi1]:
             return False
 
         self.adjacency_list[lokasi1].remove(lokasi2)
         self.adjacency_list[lokasi2].remove(lokasi1)
+
+        self._adjacency_set[lokasi1].remove(lokasi2)
+        self._adjacency_set[lokasi2].remove(lokasi1)
 
         return True
 
@@ -73,8 +84,10 @@ class Graph:
 
         for tetangga in self.adjacency_list[nama_lokasi]:
             self.adjacency_list[tetangga].remove(nama_lokasi)
+            self._adjacency_set[tetangga].remove(nama_lokasi)
 
         del self.adjacency_list[nama_lokasi]
+        del self._adjacency_set[nama_lokasi]
 
         return True
 
@@ -97,6 +110,7 @@ class Graph:
     def __len__(self):
         return len(self.adjacency_list)
     
+    
     def bfs(self, lokasi_awal):
         """Menelusuri graph menggunakan Breadth-First Search."""
         lokasi_awal = self._validasi_nama(lokasi_awal)
@@ -105,13 +119,13 @@ class Graph:
             raise ValueError(f"Lokasi {lokasi_awal} tidak ditemukan.")
 
         dikunjungi = set()
-        antrean = [lokasi_awal]
+        antrean = deque([lokasi_awal])
         hasil = []
 
         dikunjungi.add(lokasi_awal)
 
         while antrean:
-            lokasi = antrean.pop(0)
+            lokasi = antrean.popleft()
             hasil.append(lokasi)
 
             for tetangga in self.adjacency_list[lokasi]:
@@ -120,6 +134,7 @@ class Graph:
                     antrean.append(tetangga)
 
         return hasil
+
 
     def dfs(self, lokasi_awal):
         """Menelusuri graph menggunakan Depth-First Search."""

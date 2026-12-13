@@ -188,7 +188,20 @@ class AplikasiEkspedisi:
         if paket is None:
             print("Paket tidak ditemukan.")
             return False
+        
+        # Paket yang sudah memiliki pengiriman tidak boleh dihapus.
+        pengiriman_terkait = any(
+            data.paket is paket
+            for data in self.pengiriman.values()
+        )
 
+        if pengiriman_terkait:
+            print(
+                "Paket tidak dapat dihapus karena "
+                "sudah memiliki data pengiriman."
+            )
+            return False
+        
         # Bersihkan referensi paket dari struktur data lain sebelum dihapus.
         self.antrean.hapus(paket)
         self._hapus_undo_paket(paket)
