@@ -207,3 +207,36 @@ def test_dfs_graph_terputus():
     hasil = graph.dfs("Pekanbaru")
 
     assert hasil == ["PEKANBARU", "DUMAI"]
+
+def test_rute_terpendek():
+    graph = buat_graph()
+
+    graph.tambah_jalur("Pekanbaru", "Dumai")
+    graph.tambah_jalur("Dumai", "Medan")
+    graph.tambah_jalur("Pekanbaru", "Padang")
+    graph.tambah_jalur("Padang", "Medan")
+
+    hasil = graph.rute_terpendek("Pekanbaru", "Medan")
+
+    assert hasil == [
+        "PEKANBARU",
+        "DUMAI",
+        "MEDAN"
+    ]
+
+
+def test_rute_terpendek_lokasi_tidak_terhubung():
+    graph = buat_graph()
+
+    graph.tambah_jalur("Pekanbaru", "Dumai")
+
+    hasil = graph.rute_terpendek("Pekanbaru", "Medan")
+
+    assert hasil is None
+
+
+def test_rute_terpendek_lokasi_tidak_ditemukan():
+    graph = buat_graph()
+
+    with pytest.raises(ValueError):
+        graph.rute_terpendek("Pekanbaru", "Jakarta")

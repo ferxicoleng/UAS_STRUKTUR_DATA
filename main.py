@@ -1,8 +1,12 @@
 
+from models.kurir import Kurir
+from models.lokasi import Lokasi
 from models.paket import Paket
 from models.pelanggan import Pelanggan
+from models.pengiriman import Pengiriman
 from structures.array_paket import ArrayPaket
 from structures.binary_search_tree import BinarySearchTree
+from structures.graph import Graph
 from structures.hash_table import HashTable
 from structures.queue import Queue
 from structures.stack import Stack
@@ -17,6 +21,11 @@ class AplikasiEkspedisi:
         self.pelanggan = HashTable()
         self.antrean = Queue()
         self.riwayat_undo = Stack()
+        self.graph = Graph()
+        self.lokasi = {}
+        self.kurir = {}
+        self.pengiriman = {}
+
     def tambah_pelanggan(self, pelanggan=None):
         try:
             if pelanggan is None:
@@ -386,6 +395,147 @@ class AplikasiEkspedisi:
         except ValueError as error:
             print(f"Undo gagal: {error}")
             return False
+
+    def daftarkan_lokasi(self, lokasi):
+        if not isinstance(lokasi, Lokasi):
+            raise ValueError("Data harus berupa objek Lokasi.")
+
+        if lokasi.id_lokasi in self.lokasi:
+            raise ValueError("ID lokasi sudah terdaftar.")
+
+        if self.graph.tambah_lokasi(lokasi.nama_lokasi) is False:
+            raise ValueError("Nama lokasi sudah terdaftar.")
+
+        self.lokasi[lokasi.id_lokasi] = lokasi
+        return True
+
+    def hubungkan_lokasi(self, id_lokasi1, id_lokasi2):
+        if (
+            not isinstance(id_lokasi1, str)
+            or not id_lokasi1.strip()
+            or not isinstance(id_lokasi2, str)
+            or not id_lokasi2.strip()
+        ):
+            raise ValueError("ID lokasi tidak valid.")
+
+        id_lokasi1 = id_lokasi1.strip().upper()
+        id_lokasi2 = id_lokasi2.strip().upper()
+
+        if id_lokasi1 not in self.lokasi:
+            raise ValueError("Lokasi pertama tidak ditemukan.")
+
+        if id_lokasi2 not in self.lokasi:
+            raise ValueError("Lokasi kedua tidak ditemukan.")
+
+        lokasi1 = self.lokasi[id_lokasi1]
+        lokasi2 = self.lokasi[id_lokasi2]
+
+        return self.graph.tambah_jalur(
+            lokasi1.nama_lokasi,
+            lokasi2.nama_lokasi
+        )
+
+    def daftarkan_kurir(self, kurir):
+        if not isinstance(kurir, Kurir):
+            raise ValueError("Data harus berupa objek Kurir.")
+
+        if kurir.id_kurir in self.kurir:
+            raise ValueError("ID kurir sudah terdaftar.")
+
+        self.kurir[kurir.id_kurir] = kurir
+        return True
+
+    def buat_pengiriman(
+    self,
+    id_pengiriman,
+    id_paket,
+    id_lokasi_asal,
+    id_kurir=None
+):
+        if not isinstance(id_pengiriman, str) or not id_pengiriman.strip():
+            raise ValueError("ID pengiriman tidak boleh kosong.")
+
+        if not isinstance(id_lokasi_asal, str) or not id_lokasi_asal.strip():
+            raise ValueError("ID lokasi asal tidak boleh kosong.")
+
+        id_pengiriman = id_pengiriman.strip().upper()
+        id_lokasi_asal = id_lokasi_asal.strip().upper()
+
+        if id_pengiriman in self.pengiriman:
+            raise ValueError("ID pengiriman sudah terdaftar.")
+
+        paket = self.paket.cari(id_paket)
+
+        if paket is None:
+            raise ValueError("Paket tidak ditemukan.")
+
+        lokasi_asal = self.lokasi.get(id_lokasi_asal)
+
+        if lokasi_asal is None:
+            raise ValueError("Lokasi asal tidak ditemukan.")
+
+        lokasi_tujuan = next(
+            (
+                lokasi
+                for lokasi in self.lokasi.values()
+                if lokasi.nama_lokasi == paket.tujuan.strip().upper()
+            ),
+            None
+        )
+
+        if lokasi_tujuan is None:
+            raise ValueError("Lokasi tujuan paket belum terdaftar.")
+
+        kurir = None
+
+        if id_kurir is not None:
+            if not isinstance(id_kurir, str) or not id_kurir.strip():
+                raise ValueError("ID kurir tidak valid.")
+
+            kurir = self.kurir.get(id_kurir.strip().upper())
+
+            if kurir is None:
+                raise ValueError("Kurir tidak ditemukan.")
+
+        rute = self.graph.rute_terpendek(
+            lokasi_asal.nama_lokasi,
+            lokasi_tujuan.nama_lokasi
+        )
+
+        if rute is None:
+            raise ValueError(
+                "Tidak ditemukan jalur antara lokasi asal dan tujuan."
+            )
+
+        pengiriman = Pengiriman(
+            id_pengiriman,
+            paket,
+            lokasi_asal,
+            lokasi_tujuan,
+            kurir,
+            rute
+        )
+
+        self.pengiriman[id_pengiriman] = pengiriman
+
+        return pengiriman
+    
+    def cari_pengiriman(self, id_pengiriman):
+        if not isinstance(id_pengiriman, str) or not id_pengiriman.strip():
+            raise ValueError("ID pengiriman tidak boleh kosong.")
+
+        return self.pengiriman.get(id_pengiriman.strip().upper())
+
+    def tampilkan_pengiriman(self):
+        if not self.pengiriman:
+            print("Belum ada data pengiriman.")
+            return []
+
+        for pengiriman in self.pengiriman.values():
+            print(pengiriman)
+            print("-" * 40)
+
+        return list(self.pengiriman.values())
 
     def jalankan(self):
         while True:

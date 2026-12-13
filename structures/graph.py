@@ -1,4 +1,6 @@
 
+from collections import deque
+
 class Graph:
     """Graph tidak berarah menggunakan Adjacency List."""
 
@@ -145,3 +147,44 @@ class Graph:
                     tumpukan.append(tetangga)
 
         return hasil
+
+    def rute_terpendek(self, lokasi_awal, lokasi_tujuan):
+        """Mencari jalur terpendek menggunakan BFS."""
+
+        lokasi_awal = self._validasi_nama(lokasi_awal)
+        lokasi_tujuan = self._validasi_nama(lokasi_tujuan)
+
+        if lokasi_awal not in self.adjacency_list:
+            raise ValueError(f"Lokasi {lokasi_awal} tidak ditemukan.")
+
+        if lokasi_tujuan not in self.adjacency_list:
+            raise ValueError(f"Lokasi {lokasi_tujuan} tidak ditemukan.")
+
+        antrean = deque([lokasi_awal])
+        dikunjungi = {lokasi_awal}
+        parent = {lokasi_awal: None}
+
+        while antrean:
+            lokasi = antrean.popleft()
+
+            if lokasi == lokasi_tujuan:
+                break
+
+            for tetangga in self.adjacency_list[lokasi]:
+                if tetangga not in dikunjungi:
+                    dikunjungi.add(tetangga)
+                    parent[tetangga] = lokasi
+                    antrean.append(tetangga)
+
+        if lokasi_tujuan not in parent:
+            return None
+
+        rute = []
+        lokasi = lokasi_tujuan
+
+        while lokasi is not None:
+            rute.append(lokasi)
+            lokasi = parent[lokasi]
+
+        rute.reverse()
+        return rute
