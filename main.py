@@ -33,7 +33,7 @@ class AplikasiEkspedisi:
                 )
 
             if not isinstance(pelanggan, Pelanggan):
-                raise ValueError("Data harus berupa objek Pelanggan.")
+                raise ValueError("Data harus berupa objek Pelanggan.") 
 
             self.pelanggan.tambah(
                 pelanggan.id_pelanggan,
