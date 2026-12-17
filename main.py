@@ -568,6 +568,12 @@ class AplikasiEkspedisi:
             print("13. Tambah pelanggan")
             print("14. Cari pelanggan")
             print("15. Hapus data pelanggan")
+            print("15. Hapus data pelanggan")
+            print("16. Daftarkan lokasi")
+            print("17. Hubungkan dua lokasi")
+            print("18. Daftarkan kurir")
+            print("19. Buat data pengiriman")
+            print("20. Tampilkan data pengiriman")
             print("0. Keluar")
 
             pilihan = input("Pilih menu: ").strip()
@@ -602,6 +608,79 @@ class AplikasiEkspedisi:
                 self.cari_pelanggan()
             elif pilihan == "15":
                 self.hapus_pelanggan()
+            
+            elif pilihan == "16":
+                try:
+                    lokasi = Lokasi(
+                        input("ID lokasi: "),
+                        input("Nama lokasi: "),
+                        input("Alamat lokasi: ")
+                    )
+
+                    self.daftarkan_lokasi(lokasi)
+                    print("Lokasi berhasil didaftarkan.")
+
+                except ValueError as error:
+                    print(f"Gagal mendaftarkan lokasi: {error}")
+
+            elif pilihan == "17":
+                try:
+                    id_lokasi1 = input("ID lokasi pertama: ")
+                    id_lokasi2 = input("ID lokasi kedua: ")
+
+                    berhasil = self.hubungkan_lokasi(
+                        id_lokasi1,
+                        id_lokasi2
+                    )
+
+                    if berhasil:
+                        print("Jalur antarlokasi berhasil ditambahkan.")
+                    else:
+                        print("Jalur tersebut sudah terdaftar.")
+
+                except ValueError as error:
+                    print(f"Gagal menghubungkan lokasi: {error}")
+
+            elif pilihan == "18":
+                try:
+                    kurir = Kurir(
+                        input("ID kurir: "),
+                        input("Nama kurir: "),
+                        input("Nomor telepon: "),
+                        input("Wilayah tugas: ")
+                    )
+
+                    self.daftarkan_kurir(kurir)
+                    print("Kurir berhasil didaftarkan.")
+
+                except ValueError as error:
+                    print(f"Gagal mendaftarkan kurir: {error}")
+
+            elif pilihan == "19":
+                try:
+                    id_pengiriman = input("ID pengiriman: ")
+                    id_paket = input("ID paket: ")
+                    id_lokasi_asal = input("ID lokasi asal: ")
+                    id_kurir = input(
+                        "ID kurir (kosongkan jika belum ditentukan): "
+                    ).strip()
+
+                    pengiriman = self.buat_pengiriman(
+                        id_pengiriman,
+                        id_paket,
+                        id_lokasi_asal,
+                        id_kurir if id_kurir else None
+                    )
+
+                    print("\nPengiriman berhasil dibuat.")
+                    print(pengiriman)
+
+                except ValueError as error:
+                    print(f"Gagal membuat pengiriman: {error}")
+
+            elif pilihan == "20":
+                self.tampilkan_pengiriman()
+
             elif pilihan == "0":
                 print("Program selesai.")
                 break
